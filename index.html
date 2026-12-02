@@ -49,39 +49,7 @@ details.category-section .grid { padding-top:4px; }
   background:var(--card); color:var(--text); border:1px solid var(--line); border-radius:10px;
   padding:7px 11px; font-size:12px; font-weight:650; box-shadow:0 4px 18px rgba(0,0,0,.35); display:none; }
 #watch-pending.show { display:block; }
-
-.card { position: relative; }
-.card .card-main { display:flex; gap:12px; flex:1; text-decoration:none; color:inherit; min-width:0; }
-.card .foundby { margin-top:4px; display:flex; flex-wrap:wrap; gap:4px; }
-.card .foundby span { font-size:10px; color:var(--muted); background:color-mix(in srgb, var(--line) 70%, transparent);
-  border:1px solid var(--line); border-radius:999px; padding:1px 7px; font-weight:500; letter-spacing:0.01em; }
-.card .mark-btns { display:none; flex-direction:column; gap:4px; margin-left:6px; flex:0 0 auto; justify-content:center; }
-body.marking .card .mark-btns { display:flex; }
-.card .mark-btns button { appearance:none; border:1px solid var(--line); background:var(--card); color:var(--text);
-  border-radius:8px; padding:4px 8px; font:11px/1.2 inherit; cursor:pointer; min-width:72px; }
-.card.mark-helpful { outline:2px solid color-mix(in srgb, var(--bid) 70%, transparent); }
-.card.mark-unhelpful { outline:2px solid color-mix(in srgb, var(--new) 70%, transparent); opacity:0.85; }
-.card .mark-btns button.on-good { background:color-mix(in srgb, var(--bid) 25%, var(--card)); }
-.card .mark-btns button.on-bad { background:color-mix(in srgb, var(--new) 25%, var(--card)); }
-.card .mark-btns button.on-skip { opacity:0.7; }
-.card .mark-note { display:none; margin-top:4px; font-size:11px; color:var(--muted); line-height:1.3; max-width:120px; }
-body.marking .card.mark-unhelpful .mark-note:not(:empty) { display:block; }
-.card .mark-note-edit {
-  display:none; margin-top:4px; width:100%; min-width:100px; max-width:140px;
-  font:11px/1.3 inherit; color:var(--text); background:var(--card); border:1px solid var(--line);
-  border-radius:6px; padding:4px 6px; resize:vertical; min-height:36px;
-}
-body.marking .card.mark-unhelpful .mark-note-edit { display:block; }
-.footer-parked { padding:8px 24px 48px; border-top:1px solid var(--line); margin-top:12px; }
-.footer-parked h2 { margin:20px 0 6px; font-size:15px; }
-.footer-parked .subhead { margin:0 0 10px; }
-.parked-list { list-style:none; padding:0; margin:0; display:flex; flex-wrap:wrap; gap:8px 14px; }
-.parked-list a { color:var(--bid); font-size:13px; text-decoration:none; }
-.parked-list a:hover { text-decoration:underline; }
-.parked-list .n { color:var(--muted); font-size:12px; }
-
-
-
+/* begin:yard-toggle */
 .yard-toggle { display:flex; gap:8px; flex-wrap:wrap; margin:10px 0 4px; align-items:center; }
 .yard-toggle button {
   appearance:none; border:1px solid var(--line); background:var(--card); color:var(--text);
@@ -93,8 +61,16 @@ body.marking .card.mark-unhelpful .mark-note-edit { display:block; }
 }
 .yard-toggle .count { color:var(--muted); font-weight:500; font-size:12px; margin-left:4px; }
 .card[hidden] { display:none !important; }
+.yard-toggle .toggle-sep { width:1px; height:22px; background:var(--line); margin:0 2px; flex:0 0 auto; }
 .yard-toggle .refresh-bids { margin-left: auto; border-style: dashed; }
 .refresh-status { color: var(--muted); font-size: 12px; margin: 4px 0 0; min-height: 1.2em; }
+.view-empty {
+  margin: 20px 24px 8px; padding: 28px 20px; text-align: center;
+  color: var(--muted); background: var(--card); border: 1px dashed var(--line);
+  border-radius: 12px; font-size: 15px; font-weight: 600;
+}
+.view-empty[hidden] { display: none !important; }
+.view-hidden { display: none !important; }
 .card { position: relative; }
 .card .card-main { display:flex; gap:12px; flex:1; text-decoration:none; color:inherit; min-width:0; }
 .card .foundby { margin-top:4px; display:flex; flex-wrap:wrap; gap:4px; }
@@ -124,8 +100,7 @@ body.marking .card.mark-unhelpful .mark-note-edit { display:block; }
 .parked-list a { color:var(--bid); font-size:13px; text-decoration:none; }
 .parked-list a:hover { text-decoration:underline; }
 .parked-list .n { color:var(--muted); font-size:12px; }
-
-
+/* end:yard-toggle */
 </style><style id="digest-diff-css">
 .card.bm-new { background:color-mix(in srgb, #ffd54a 22%, var(--card)); border-color:#e0a800; box-shadow:0 0 0 2px color-mix(in srgb, #ffd54a 55%, transparent); }
 .card.bm-new .title { font-weight:800; }
@@ -141,21 +116,20 @@ body.marking .card.mark-unhelpful .mark-note-edit { display:block; }
 </style></head><body>
 <header><h1>Elvis precise digest</h1>
 <p class="subhead">Tue Dec 1, 9:13 PM CT · Dallas + Denton · 235/283 priced · 283 new vs seen · sorted by est. retail high→low · thumbs hotlinked (not downloaded) · bids refreshed Wed Dec 2, 2:14 PM CT</p>
-
-
-
-
-<div class="yard-toggle" role="group" aria-label="Yard filter">
+<div class="yard-toggle" role="group" aria-label="Yard and view filters">
   <button type="button" data-yard="both" aria-pressed="true">Both <span class="count" data-count="both"></span></button>
   <button type="button" data-yard="dallas" aria-pressed="false">Dallas <span class="count" data-count="dallas"></span></button>
   <button type="button" data-yard="denton" aria-pressed="false">Denton <span class="count" data-count="denton"></span></button>
+  <span class="toggle-sep" aria-hidden="true"></span>
+  <button type="button" data-view="new" aria-pressed="false">New <span class="count" data-count="new"></span></button>
+  <button type="button" data-view="starred" aria-pressed="false">Starred <span class="count" data-count="starred"></span></button>
   <button type="button" class="refresh-bids" id="refresh-bids">Refresh bids</button>
   <button type="button" id="mark-mode" aria-pressed="false">Mark</button>
   <button type="button" id="mark-export" hidden>Copy marks</button>
 </div>
 <p class="refresh-status" id="refresh-status"></p>
-
 <p class="nav"><a href="#pinned">Pinned (9)</a><a href="#main">Main (202)</a><a href="#elec">Small electronics (16)</a><a href="#bottom">Hair &amp; wigs (64)</a><a href="#cat-books-music-media">Books, Music &amp; Media (119)</a><a href="#cat-smart-home">Smart Home (18)</a><a href="#cat-ad">Ad (73)</a><a href="#cat-arts-crafts-sewing">Arts, Crafts &amp; Sewing (37)</a><a href="#cat-cameras-photography">Cameras &amp; Photography (93)</a><a href="#cat-toys-games">Toys &amp; Games (168)</a><a href="#parked">Mid / browse</a><a href="#past-searches">Past searches</a></p></header>
+<p class="view-empty" id="view-empty" hidden></p>
 <h2 id="pinned">Pinned (always shown) <span class="subhead">(9)</span><span class="bm-badge">+0 / -0</span></h2><p class="bm-summary">+0 new / -0 removed since Tue Dec 1, 9:13 PM CT · checked Wed Dec 2, 2:13 PM CT</p><p class="subhead" style="padding:0 24px">Philips Hue + Wall heater — shown at top regardless of hit count.</p><div class="grid"><article class="card" data-yard="denton" data-page-id="142341596" data-primary-kw="Philips hue" data-found-by="[&quot;Philips hue&quot;]"><a class="card-main" href="https://nellisauction.com/p/x/142341596" target="_blank" rel="noopener"><img loading="lazy" src="https://m.media-amazon.com/images/I/71ZzT3t4AfL.jpg" alt=""><div class="meta"><div class="title">Philips Hue Starter Kit, Bridge Pro + 4 Retrofit LED Recessed Downlights <span class="new">NEW</span></div><div class="prices"><span class="bid">Bid $52</span><span class="retail">Retail $289.98</span><span class="pct">18% of retail</span></div><div class="sub">Denton · New · inv 1090822427 · 142341596</div><div class="foundby" title="Source search"><span>Philips hue</span></div></div></a><button type="button" class="watch-btn" data-watch-id="142341596" title="Add to watchlist" aria-label="Add to watchlist" aria-pressed="false"><span class="ws" aria-hidden="true">☆</span><span class="wl">Watch</span></button><div class="mark-btns" aria-label="Mark lot"><button type="button" data-v="helpful">Helpful</button><button type="button" data-v="unhelpful">Unhelpful</button><button type="button" data-v="skip">Skip</button></div></article>
 <article class="card" data-yard="dallas" data-page-id="142454352" data-primary-kw="Philips hue" data-found-by="[&quot;Philips hue&quot;]"><a class="card-main" href="https://nellisauction.com/p/x/142454352" target="_blank" rel="noopener"><img loading="lazy" src="https://m.media-amazon.com/images/I/61VN1sZkqhL.jpg" alt=""><div class="meta"><div class="title">Philips Hue Play HDMI Sync Box 4K, Smart Lighting, Immersive Entertainment <span class="new">NEW</span></div><div class="prices"><span class="bid">Bid $37</span><span class="retail">Retail $149.98</span><span class="pct">25% of retail</span></div><div class="sub">Dallas · New · inv 1092005882 · 142454352</div><div class="foundby" title="Source search"><span>Philips hue</span></div></div></a><button type="button" class="watch-btn" data-watch-id="142454352" title="Add to watchlist" aria-label="Add to watchlist" aria-pressed="false"><span class="ws" aria-hidden="true">☆</span><span class="wl">Watch</span></button><div class="mark-btns" aria-label="Mark lot"><button type="button" data-v="helpful">Helpful</button><button type="button" data-v="unhelpful">Unhelpful</button><button type="button" data-v="skip">Skip</button></div></article>
 <article class="card" data-yard="denton" data-page-id="142429624" data-primary-kw="EDR1RXD1" data-found-by="[&quot;EDR1RXD1&quot;]"><a class="card-main" href="https://nellisauction.com/p/x/142429624" target="_blank" rel="noopener"><img loading="lazy" src="https://m.media-amazon.com/images/I/61FIciD4MhL.jpg" alt=""><div class="meta"><div class="title">EveryDrop EDR1RXD1 Refrigerator Water Filter 1 <span class="new">NEW</span></div><div class="prices"><span class="bid">Bid $1</span><span class="retail">Retail $53.23</span><span class="pct">2% of retail</span></div><div class="sub">Denton · New · inv 1099865743 · 142429624</div><div class="foundby" title="Source search"><span>EDR1RXD1</span></div></div></a><button type="button" class="watch-btn" data-watch-id="142429624" title="Add to watchlist" aria-label="Add to watchlist" aria-pressed="false"><span class="ws" aria-hidden="true">☆</span><span class="wl">Watch</span></button><div class="mark-btns" aria-label="Mark lot"><button type="button" data-v="helpful">Helpful</button><button type="button" data-v="unhelpful">Unhelpful</button><button type="button" data-v="skip">Skip</button></div></article>
@@ -1235,13 +1209,12 @@ body.marking .card.mark-unhelpful .mark-note-edit { display:block; }
   })(0);
 })();
 </script>
-
-
-
-
-
 <script>
 (function () {
+  var currentYard = 'both';
+  var currentView = 'all';
+  var WATCH_STORE = 'elvis-digest-watch-v1';
+
   function yardOf(card) {
     var sub = card.querySelector('.sub');
     if (!sub) return '';
@@ -1250,37 +1223,178 @@ body.marking .card.mark-unhelpful .mark-note-edit { display:block; }
     if (t.startsWith('denton')) return 'denton';
     return '';
   }
+  function isNewCard(card) {
+    return card.classList.contains('bm-new') && !card.classList.contains('bm-removed');
+  }
+  function starredIdsFromStore() {
+    var s = {}, ids = {};
+    try { s = JSON.parse(localStorage.getItem(WATCH_STORE) || '{}') || {}; } catch (e) { s = {}; }
+    Object.keys(s).forEach(function (id) {
+      var st = s[id] && s[id].state;
+      if (st === 'on' || st === 'queued' || st === 'pending') ids[String(id)] = true;
+    });
+    return ids;
+  }
+  function isStarredCard(card, store) {
+    var b = card.querySelector('.watch-btn');
+    if (b && (b.classList.contains('on') || b.classList.contains('pending'))) return true;
+    var id = (b && b.getAttribute('data-watch-id')) || card.getAttribute('data-page-id') || '';
+    return !!(store && store[String(id)]);
+  }
   function refreshCounts() {
-    // Removed (struck-through) cards stay visible but must not inflate yard pills.
+    // Removed (struck-through) cards stay visible in the default view but must not inflate pills.
     var cards = Array.prototype.slice.call(document.querySelectorAll('.card:not(.bm-removed)'));
-    var n = { both: cards.length, dallas: 0, denton: 0 };
+    var store = starredIdsFromStore();
+    var n = { both: 0, dallas: 0, denton: 0, new: 0, starred: 0 };
     cards.forEach(function (c) {
       var y = yardOf(c);
-      if (y === 'dallas') n.dallas++;
-      if (y === 'denton') n.denton++;
+      var isN = isNewCard(c);
+      var isS = isStarredCard(c, store);
+      var yardOk = currentYard === 'both' || y === currentYard;
+      var viewOk = currentView === 'all' || (currentView === 'new' && isN) || (currentView === 'starred' && isS);
+      if (viewOk) {
+        n.both++;
+        if (y === 'dallas') n.dallas++;
+        if (y === 'denton') n.denton++;
+      }
+      if (yardOk && isN) n.new++;
+      if (yardOk && isS) n.starred++;
     });
     Object.keys(n).forEach(function (k) {
       var el = document.querySelector('[data-count="' + k + '"]');
       if (el) el.textContent = '(' + n[k] + ')';
     });
   }
-  function apply(yard) {
-    document.querySelectorAll('.yard-toggle button[data-yard]').forEach(function (b) {
-      b.setAttribute('aria-pressed', b.getAttribute('data-yard') === yard ? 'true' : 'false');
+  function emptyMessage() {
+    var yardLabel = currentYard === 'dallas' ? ' in Dallas' : currentYard === 'denton' ? ' in Denton' : '';
+    if (currentView === 'new') return 'No new lots' + yardLabel + ' since last night';
+    if (currentView === 'starred') return 'No starred lots' + (yardLabel ? yardLabel : ' on this page');
+    return '';
+  }
+  function updateSectionVisibility() {
+    var filterOn = currentView !== 'all';
+    document.querySelectorAll('h2').forEach(function (h2) {
+      if (h2.closest && h2.closest('.footer-parked')) return;
+      var nodes = [h2];
+      var el = h2.nextElementSibling;
+      var cards = [];
+      while (el && el.tagName !== 'H2' && el.tagName !== 'DETAILS' && el.tagName !== 'SECTION'
+             && !(el.classList && (el.classList.contains('past-searches') || el.classList.contains('footer-parked') || el.classList.contains('view-empty')))) {
+        nodes.push(el);
+        if (el.classList && el.classList.contains('grid')) {
+          cards = cards.concat(Array.prototype.slice.call(el.querySelectorAll('.card')));
+        }
+        el = el.nextElementSibling;
+      }
+      var any = cards.some(function (c) { return !c.hasAttribute('hidden'); });
+      var hide = filterOn && !any;
+      nodes.forEach(function (n) {
+        if (hide) n.classList.add('view-hidden');
+        else n.classList.remove('view-hidden');
+      });
     });
+    document.querySelectorAll('details.category-section').forEach(function (sec) {
+      var cards = sec.querySelectorAll('.card');
+      var any = false;
+      for (var i = 0; i < cards.length; i++) {
+        if (!cards[i].hasAttribute('hidden')) { any = true; break; }
+      }
+      if (filterOn && !any) sec.classList.add('view-hidden');
+      else sec.classList.remove('view-hidden');
+      if (filterOn && any) sec.setAttribute('open', '');
+    });
+    document.querySelectorAll('.footer-parked, details.past-searches, .past-searches').forEach(function (el) {
+      if (filterOn) el.classList.add('view-hidden');
+      else el.classList.remove('view-hidden');
+    });
+  }
+  function writeHash(yard, view) {
+    var cur = (location.hash || '').replace('#', '').toLowerCase();
+    var parts = [];
+    if (yard && yard !== 'both') parts.push(yard);
+    if (view && view !== 'all') parts.push(view);
+    var ours = /^(both|dallas|denton|new|starred)([-+/](both|dallas|denton|new|starred))*$/;
+    try {
+      if (!parts.length) {
+        if (ours.test(cur) || cur === '') {
+          history.replaceState(null, '', location.pathname + location.search);
+        }
+        return;
+      }
+      history.replaceState(null, '', location.pathname + location.search + '#' + parts.join('-'));
+    } catch (e) {}
+  }
+  function parseHash() {
+    var raw = (location.hash || '').replace('#', '').toLowerCase();
+    var yard = 'both', view = 'all';
+    if (!raw) return { yard: yard, view: view };
+    raw.split(/[-+/]/).forEach(function (p) {
+      if (p === 'dallas' || p === 'denton' || p === 'both') yard = p;
+      if (p === 'new' || p === 'starred') view = p;
+    });
+    return { yard: yard, view: view };
+  }
+  function apply(yard, view) {
+    if (yard) currentYard = yard;
+    if (arguments.length > 1 && view !== undefined) currentView = view;
+    document.querySelectorAll('.yard-toggle button[data-yard]').forEach(function (b) {
+      b.setAttribute('aria-pressed', b.getAttribute('data-yard') === currentYard ? 'true' : 'false');
+    });
+    document.querySelectorAll('.yard-toggle button[data-view]').forEach(function (b) {
+      b.setAttribute('aria-pressed', b.getAttribute('data-view') === currentView ? 'true' : 'false');
+    });
+    var store = starredIdsFromStore();
+    var shown = 0;
     document.querySelectorAll('.card').forEach(function (c) {
       var y = yardOf(c);
-      var show = yard === 'both' || y === yard;
-      if (show) c.removeAttribute('hidden'); else c.setAttribute('hidden', '');
+      var yardOk = currentYard === 'both' || y === currentYard;
+      var viewOk = true;
+      if (currentView === 'new') viewOk = isNewCard(c);
+      else if (currentView === 'starred') viewOk = isStarredCard(c, store);
+      if (yardOk && viewOk) { c.removeAttribute('hidden'); shown++; }
+      else c.setAttribute('hidden', '');
     });
-    try { history.replaceState(null, '', yard === 'both' ? location.pathname : ('#' + yard)); } catch (e) {}
+    updateSectionVisibility();
+    var empty = document.getElementById('view-empty');
+    if (empty) {
+      if (shown === 0 && currentView !== 'all') {
+        empty.hidden = false;
+        empty.textContent = emptyMessage();
+      } else {
+        empty.hidden = true;
+        empty.textContent = '';
+      }
+    }
+    refreshCounts();
+    writeHash(currentYard, currentView);
   }
   document.querySelectorAll('.yard-toggle button[data-yard]').forEach(function (b) {
-    b.addEventListener('click', function () { apply(b.getAttribute('data-yard')); });
+    b.addEventListener('click', function () { apply(b.getAttribute('data-yard'), currentView); });
   });
+  document.querySelectorAll('.yard-toggle button[data-view]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var v = b.getAttribute('data-view');
+      apply(currentYard, v === currentView ? 'all' : v);
+    });
+  });
+  var start = parseHash();
+  currentYard = start.yard;
+  currentView = start.view;
   refreshCounts();
-  var hash = (location.hash || '').replace('#', '').toLowerCase();
-  apply(hash === 'dallas' || hash === 'denton' ? hash : 'both');
+  apply(currentYard, currentView);
+
+  var obsTimer = null;
+  if (window.MutationObserver) {
+    var mo = new MutationObserver(function () {
+      if (obsTimer) return;
+      obsTimer = setTimeout(function () {
+        obsTimer = null;
+        refreshCounts();
+        if (currentView === 'starred') apply(currentYard, currentView);
+      }, 50);
+    });
+    mo.observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class'] });
+  }
 
   var btn = document.getElementById('refresh-bids');
   var status = document.getElementById('refresh-status');
@@ -1494,5 +1608,4 @@ body.marking .card.mark-unhelpful .mark-note-edit { display:block; }
 
 })();
 </script>
-
 </body></html>
