@@ -1135,6 +1135,201 @@ Phone Holder, Soft Tube &amp; Bag for Tattoo Lash Extension Barber Makeup Artist
   })(0);
 })();
 </script>
+<!-- begin:searches-manager -->
+<style id="searches-manager-css">
+.searches-link { font-weight:650; }
+#searches-panel { position:fixed; inset:0; z-index:50; background:var(--bg); color:var(--text); overflow:auto; -webkit-overflow-scrolling:touch; display:none; }
+#searches-panel.open { display:block; }
+#searches-panel .sp-wrap { max-width:760px; margin:0 auto; padding:14px 14px 60px; }
+#searches-panel .sp-top { display:flex; align-items:center; gap:10px; position:sticky; top:0; background:var(--bg); padding:6px 0 10px; border-bottom:1px solid var(--line); z-index:1; }
+#searches-panel h2 { margin:0; font-size:18px; flex:1; padding:0; }
+#searches-panel h3 { margin:20px 0 8px; font-size:15px; }
+#searches-panel button { appearance:none; font:inherit; font-size:15px; min-height:40px; padding:6px 14px; border-radius:10px; border:1px solid var(--line); background:var(--card); color:var(--text); cursor:pointer; -webkit-tap-highlight-color:transparent; }
+#searches-panel button.primary { background:var(--bid); color:var(--bg); border-color:var(--bid); font-weight:700; }
+#searches-panel button.danger { color:var(--new); border-color:color-mix(in srgb, var(--new) 55%, var(--line)); }
+#searches-panel button[disabled] { opacity:.5; cursor:progress; }
+#searches-panel input[type=text], #searches-panel input[type=search], #searches-panel input[type=number] { font:inherit; font-size:16px; width:100%; min-height:42px; padding:8px 10px; border-radius:10px; border:1px solid var(--line); background:var(--card); color:var(--text); }
+#searches-panel .sp-note { color:var(--muted); font-size:13px; margin:10px 0; }
+#searches-panel .sp-msg { margin:10px 0; padding:9px 12px; border-radius:10px; border:1px solid var(--line); background:var(--card); display:none; }
+#searches-panel .sp-msg.show { display:block; }
+#searches-panel .sp-msg.bad { color:var(--new); border-color:color-mix(in srgb, var(--new) 55%, var(--line)); }
+#searches-panel form.sp-add { display:grid; gap:8px; padding:12px; border:1px solid var(--line); border-radius:12px; background:var(--card); }
+#searches-panel form.sp-add label { font-size:12px; color:var(--muted); display:block; margin-bottom:3px; }
+#searches-panel .sp-row2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+#searches-panel ul.sp-list { list-style:none; margin:8px 0 0; padding:0; border:1px solid var(--line); border-radius:12px; overflow:hidden; }
+#searches-panel ul.sp-list li { display:flex; align-items:center; gap:10px; padding:8px 10px; border-top:1px solid var(--line); background:var(--card); }
+#searches-panel ul.sp-list li:first-child { border-top:0; }
+#searches-panel .sp-lab { flex:1; min-width:0; overflow-wrap:anywhere; }
+#searches-panel .sp-meta { display:block; color:var(--muted); font-size:12px; margin-top:2px; }
+#searches-panel details.sp-removed summary { cursor:pointer; font-weight:650; margin-top:18px; }
+</style>
+<div id="searches-panel" role="dialog" aria-modal="true" aria-labelledby="searches-title" hidden>
+  <div class="sp-wrap">
+    <div class="sp-top">
+      <h2 id="searches-title">Searches</h2>
+      <button type="button" id="sp-reload">Refresh</button>
+      <button type="button" id="sp-close">Close</button>
+    </div>
+    <p class="sp-note">Changes take effect at the next 9:10 PM CT digest build. New searches match exact whole words; a multi-word search needs every word (any order). Removed searches move to Past searches and can be restored here.</p>
+    <div class="sp-msg" id="sp-msg" role="status" aria-live="polite"></div>
+    <h3>Add a search</h3>
+    <form class="sp-add" id="sp-form" autocomplete="off">
+      <div><label for="sp-term">Search term</label><input type="text" id="sp-term" maxlength="60" placeholder="e.g. zurn or pet cave" required></div>
+      <div class="sp-row2">
+        <div><label for="sp-exclude">Exclude words (optional, comma separated)</label><input type="text" id="sp-exclude" placeholder="e.g. fog"></div>
+        <div><label for="sp-minretail">Min suggested retail (optional)</label><input type="number" id="sp-minretail" inputmode="decimal" min="0" step="1" placeholder="$"></div>
+      </div>
+      <button type="submit" class="primary" id="sp-addbtn">Add search</button>
+    </form>
+    <h3>Active searches <span class="sp-note" id="sp-active-count"></span></h3>
+    <input type="search" id="sp-filter" placeholder="Find a search…" aria-label="Find a search">
+    <ul class="sp-list" id="sp-active"></ul>
+    <details class="sp-removed" id="sp-removed-box">
+      <summary>Removed searches <span class="sp-note" id="sp-removed-count"></span></summary>
+      <ul class="sp-list" id="sp-removed"></ul>
+    </details>
+  </div>
+</div>
+<script id="searches-manager-js">
+(function () {
+  var BASE = 'https://watch.treasureflows.com';
+  var TOKEN = '86yeskBS_KjQMAkrOnLaGdElJjeWuzqeH3oVPuzY5C4';
+  var panel = document.getElementById('searches-panel');
+  if (!panel) return;
+  var msgEl = document.getElementById('sp-msg');
+  var activeEl = document.getElementById('sp-active');
+  var removedEl = document.getElementById('sp-removed');
+  var filterEl = document.getElementById('sp-filter');
+  var state = { active: [], removed: [] };
+  var busy = false;
+
+  // Header link (after the nav links).
+  var nav = document.querySelector('header p.nav');
+  if (nav && !document.getElementById('searches-link')) {
+    var a = document.createElement('a');
+    a.href = '#searches'; a.id = 'searches-link'; a.className = 'searches-link'; a.textContent = 'Searches';
+    nav.appendChild(a);
+  }
+
+  function msg(text, bad) {
+    msgEl.textContent = text || '';
+    msgEl.classList.toggle('show', !!text);
+    msgEl.classList.toggle('bad', !!bad);
+  }
+  function api(path, body) {
+    var opt = { method: body ? 'POST' : 'GET', mode: 'cors', credentials: 'omit', cache: 'no-store',
+                headers: { 'X-Elvis-Watch-Token': TOKEN } };
+    if (body) { opt.headers['Content-Type'] = 'application/json'; opt.body = JSON.stringify(body); }
+    if (window.AbortController) { var c = new AbortController(); opt.signal = c.signal; setTimeout(function () { c.abort(); }, 20000); }
+    return fetch(BASE + path, opt).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) {
+        if (!r.ok || !j.ok) { var e = new Error(j.error || ('HTTP ' + r.status)); e.status = r.status; throw e; }
+        return j;
+      });
+    }).catch(function (e) {
+      if (e && e.status) throw e;
+      throw new Error('Could not reach the Searches service. It may be asleep; try again in a minute.');
+    });
+  }
+  function meta(row) {
+    var bits = [];
+    if (row.match) bits.push(row.match);
+    if (row.query && row.query !== row.label) bits.push('site query: ' + (row.query || '(category)'));
+    if (row.minRetail != null) bits.push('min retail $' + row.minRetail);
+    if (row.pinned) bits.push('pinned');
+    if (row.section) bits.push(row.section);
+    return bits.join(' · ');
+  }
+  function li(row, kind) {
+    var el = document.createElement('li');
+    var lab = document.createElement('div'); lab.className = 'sp-lab';
+    var strong = document.createElement('strong'); strong.textContent = row.label; lab.appendChild(strong);
+    var m = document.createElement('span'); m.className = 'sp-meta';
+    if (kind === 'active') m.textContent = meta(row);
+    else m.textContent = (row.removedAt ? 'removed ' + String(row.removedAt).slice(0, 10) : '') + (row.reason ? (row.removedAt ? ' · ' : '') + row.reason : '');
+    if (m.textContent) lab.appendChild(m);
+    el.appendChild(lab);
+    var b = document.createElement('button'); b.type = 'button';
+    if (kind === 'active') { b.textContent = 'Remove'; b.className = 'danger'; }
+    else { b.textContent = 'Restore'; }
+    b.addEventListener('click', function () {
+      if (busy) return;
+      if (kind === 'active' && !window.confirm('Remove search "' + row.label + '"? You can restore it later.')) return;
+      run(kind === 'active' ? '/searches/remove' : '/searches/restore', { label: row.label }, b);
+    });
+    el.appendChild(b);
+    return el;
+  }
+  function render() {
+    var q = (filterEl.value || '').trim().toLowerCase();
+    activeEl.innerHTML = '';
+    var shown = 0;
+    state.active.forEach(function (row) {
+      if (q && String(row.label).toLowerCase().indexOf(q) < 0 && String(row.query || '').toLowerCase().indexOf(q) < 0) return;
+      activeEl.appendChild(li(row, 'active')); shown++;
+    });
+    if (!shown) { var e = document.createElement('li'); e.textContent = q ? 'No matching searches.' : 'No active searches.'; activeEl.appendChild(e); }
+    document.getElementById('sp-active-count').textContent = '(' + state.active.length + (q ? ', ' + shown + ' shown' : '') + ')';
+    removedEl.innerHTML = '';
+    state.removed.forEach(function (row) { removedEl.appendChild(li(row, 'removed')); });
+    if (!state.removed.length) { var e2 = document.createElement('li'); e2.textContent = 'No removed searches.'; removedEl.appendChild(e2); }
+    document.getElementById('sp-removed-count').textContent = '(' + state.removed.length + ')';
+  }
+  function load() {
+    msg('Loading searches…');
+    return api('/searches').then(function (j) {
+      state.active = j.active || []; state.removed = j.removed || [];
+      render(); msg('');
+    }).catch(function (e) { msg(e.message, true); });
+  }
+  function run(path, body, btn) {
+    busy = true; if (btn) btn.disabled = true;
+    msg('Saving…');
+    api(path, body).then(function (j) {
+      var verb = j.action === 'added' ? 'Added' : j.action === 'removed' ? 'Removed' : 'Restored';
+      return load().then(function () {
+        msg(verb + ' "' + j.label + '". It takes effect at the next 9:10 PM CT digest build.');
+        if (j.action === 'added') { document.getElementById('sp-term').value = ''; document.getElementById('sp-exclude').value = ''; document.getElementById('sp-minretail').value = ''; }
+        if (j.action === 'removed') document.getElementById('sp-removed-box').open = true;
+      });
+    }).catch(function (e) { msg(e.message, true); })
+      .then(function () { busy = false; if (btn) btn.disabled = false; });
+  }
+  function open() {
+    panel.hidden = false; panel.classList.add('open');
+    document.documentElement.style.overflow = 'hidden';
+    load();
+  }
+  function close() {
+    panel.classList.remove('open'); panel.hidden = true;
+    document.documentElement.style.overflow = '';
+    if ((location.hash || '') === '#searches') {
+      try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+    }
+  }
+  document.addEventListener('click', function (ev) {
+    var t = ev.target.closest && ev.target.closest('a[href="#searches"]');
+    if (!t) return;
+    ev.preventDefault(); open();
+  });
+  document.getElementById('sp-close').addEventListener('click', close);
+  document.getElementById('sp-reload').addEventListener('click', function () { load(); });
+  filterEl.addEventListener('input', render);
+  document.getElementById('sp-form').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    if (busy) return;
+    var term = document.getElementById('sp-term').value;
+    var body = { term: term };
+    var ex = document.getElementById('sp-exclude').value.trim(); if (ex) body.exclude = ex;
+    var mr = document.getElementById('sp-minretail').value.trim(); if (mr) body.minRetail = mr;
+    run('/searches/add', body, document.getElementById('sp-addbtn'));
+  });
+  document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && panel.classList.contains('open')) close(); });
+  window.addEventListener('hashchange', function () { if ((location.hash || '') === '#searches') open(); });
+  if ((location.hash || '') === '#searches') open();
+})();
+</script>
+<!-- end:searches-manager -->
 <script>
 (function () {
   var currentYard = 'both';
